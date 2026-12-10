@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D-поверхні адсорбційних формул</title>
+<meta name="claude:search" content="Обертні 3D-поверхні для формул адсорбції свинцю: ефективність очищення, ізотерма Темкіна, максимальна адсорбційна здатність, кінетика Лагергрена, ізотерма Ленгмюра. Червона точка показує поточні параметри з повзунків; поверхню можна крутити.">
+<style>
+:root{--bg:#fafaf8;--card:#fff;--tx:#1d1d1b;--mu:#66665f;--ac:#2a6f97;--ln:#e2e1da;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#222426;--tx:#ececea;--mu:#9a9a93;--ac:#6bb6e0;--ln:#37393c}}
+:root[data-theme="dark"]{--bg:#17181a;--card:#222426;--tx:#ececea;--mu:#9a9a93;--ac:#6bb6e0;--ln:#37393c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 12px}
+#tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+#tabs button{flex:none;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+#tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px}
+h2{font-size:17px;margin:0 0 2px}
+.f{font-family:Georgia,serif;font-style:italic;color:var(--ac);margin:0 0 10px;overflow-x:auto;white-space:nowrap}
+canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:10px;background:#0b1626;touch-action:pan-y;cursor:grab;margin-bottom:8px}
+.row{display:grid;grid-template-columns:140px 1fr 64px;gap:8px;align-items:center;margin:3px 0}
+.row label{color:var(--mu);font-size:13px}.row output{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.res{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:var(--bg);font-weight:600}
+.play{margin-top:8px;border:1px solid var(--ac);background:none;color:var(--ac);border-radius:8px;padding:5px 14px;font:inherit;cursor:pointer}
+.note{color:var(--mu);font-size:12.5px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>3D-поверхні формул</h1>
+<div id="tabs"></div>
+<div class="card">
+<h2 id="ttl"></h2><div class="f" id="frm"></div>
+<canvas id="cv"></canvas>
+<div id="ctl"></div><div id="extra"></div><div class="res" id="res"></div>
+</div>
+</main>
+<script>
+const M=[
+{tab:'Ефективність R',title:'Ефективність очищення R (%)',formula:'R = (Cᵢ − C_f) / Cᵢ × 100%',xk:'Cf',yk:'Ci',zl:'R, %',
+ p:[['Ci','Cᵢ, мг/л',1,20,0.1,10],['Cf','C_f, мг/л',0,20,0.05,0.3]],
+ z:v=>clamp((v.Ci-v.Cf)/v.Ci*100,0,100)},
+{tab:'Темкіна',title:'Ізотерма Темкіна (B_T = 9,36; K_T = 0,48)',formula:'q_e = B_T ln K_T + B_T ln C_e',xk:'Ce',yk:'K',zl:'q_e',
+ p:[['B','B_T',0.1,15,0.01,9.36],['K','K_T, л/мг',0.05,2,0.01,0.48],['Ce','C_e, мг/л',1,15,0.5,5]],
+ z:v=>v.B*Math.log(v.K*v.Ce)},
+{tab:'q_max',title:'Максимальна адсорбційна здатність (lg)',formula:'q_max = (Cᵢ − C_e) / (C_e · W · V)',xk:'Ce',yk:'Ci',zl:'lg q_max',
+ p:[['Ci','Cᵢ, мг/л',1,20,0.1,10],['Ce','C_e, мг/л',0.05,20,0.05,0.3],['W','W, г',0.002,0.1,0.002,0.06],['V','V, л',0.005,0.05,0.005,0.01]],
+ z:v=>Math.log10(Math.max(1,(v.Ci-v.Ce)/(v.Ce*v.W*v.V)))},
+{tab:'Лагергрен',title:'Кінетика псевдо-першого порядку (q_e = 8,29; K₁ = 0,0705)',formula:'log(q_e − q_t) = log q_e − K₁t / 2,303',xk:'t',yk:'K1',zl:'q_t',anim:1,
+ p:[['qe','q_e, мг/г',1,50,0.01,8.29],['K1','K₁, 1/хв',0.005,0.5,0.0005,0.0705],['t','t, хв',0,30,0.5,5]],
+ z:v=>v.qe*(1-Math.pow(10,-v.K1*v.t/2.303))},
+{tab:'Ленгмюра',title:'Ізотерма Ленгмюра (Q_m = 47,70; K_L = 0,07)',formula:'1/q_e = 1/q_max + 1/(K_L q_max) · 1/C_e',xk:'Ce',yk:'KL',zl:'q_e',
+ p:[['qm','q_max, мг/г',1,100,0.1,47.7],['KL','K_L, л/мг',0.01,1,0.01,0.07],['Ce','C_e, мг/л',0.5,20,0.5,5]],
+ z:v=>v.qm*v.KL*v.Ce/(1+v.KL*v.Ce)}
+];
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),G=24;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),f2=(x,n=2)=>isFinite(x)?x.toFixed(n):'—',rnd=()=>Math.random()-.5;
+let cur=0,vals={},sl={},playing=false;
+function load(i){
+ cur=i;playing=false;const m=M[i];vals={};sl={};
+ document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on',j==i));
+ ttl.textContent=m.title;frm.textContent=m.formula;ctl.innerHTML='';extra.innerHTML='';
+ m.p.forEach(([k,n,mn,mx,s,v])=>{vals[k]=v;const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<label>${n}</label><input type="range" min="${mn}" max="${mx}" step="${s}" value="${v}"><output>${v}</output>`;
+  const inp=r.children[1],o=r.children[2];sl[k]=[inp,o];
+  inp.oninput=()=>{vals[k]=+inp.value;o.textContent=inp.value;upd()};ctl.appendChild(r)});
+ if(m.note)extra.innerHTML=`<p class="note">${m.note}</p>`;
+ if(m.anim){const b=document.createElement('button');b.className='play';b.textContent='▶ Грати';
+  b.onclick=()=>{playing=!playing;if(playing&&vals.t>=+sl.t[0].max)setT(0);b.textContent=playing?'⏸ Пауза':'▶ Грати'};extra.prepend(b)}
+ upd();
+}
+function setT(t){vals.t=t;sl.t[0].value=t;sl.t[1].textContent=f2(t,1);upd()}
+function tickPlay(){if(playing){const t=Math.min(+sl.t[0].max,vals.t+.35*+sl.t[0].max/180);setT(t);if(t>=+sl.t[0].max){playing=false;extra.querySelector('.play').textContent='▶ Грати'}}}
+M.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.tab;b.onclick=()=>load(i);tabs.appendChild(b)});
+function fit(){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!=w*d){cv.width=w*d;cv.height=h*d}cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,w,h);return[w,h]}
+let ay=.7,drag=null,grid=null,gkey='';
+const rg=(m,k)=>{const p=m.p.find(a=>a[0]==k);return[p[2],p[3]]};
+function upd(){const m=M[cur];res.textContent=m.zl+' = '+f2(m.z(vals))+'  ·  червона точка = поточні параметри'}
+function build(){
+ const m=M[cur],[x0,x1]=rg(m,m.xk),[y0,y1]=rg(m,m.yk),key=cur+JSON.stringify(vals,(k,v)=>k==m.xk||k==m.yk?0:v);
+ if(key==gkey)return;gkey=key;const Z=[];let lo=1e18,hi=-1e18;
+ for(let i=0;i<=G;i++){Z[i]=[];for(let j=0;j<=G;j++){const z=m.z({...vals,[m.xk]:x0+(x1-x0)*i/G,[m.yk]:y0+(y1-y0)*j/G});Z[i][j]=z;lo=Math.min(lo,z);hi=Math.max(hi,z)}}
+ grid={Z,lo,hi:hi==lo?lo+1:hi,x0,x1,y0,y1};
+}
+function draw(){
+ build();const[w,h]=fit(),m=M[cur],R=Math.min(w,h)*.33,ca=Math.cos(ay),sa=Math.sin(ay),ct=Math.cos(.5),st=Math.sin(.5);
+ const P=(X,Y,Z)=>{const x=X*ca+Z*sa,z=-X*sa+Z*ca,y=Y*ct-z*st,z2=Y*st+z*ct,s=3.4/(3.4-z2);return[w/2+x*s*R,h/2-y*s*R+R*.1,z2]};
+ const nz=z=>(z-grid.lo)/(grid.hi-grid.lo),Y=z=>(nz(z)-.5)*1.3,{Z}=grid,q=[];
+ for(let i=0;i<G;i++)for(let j=0;j<G;j++){
+  const c=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>P((a/G-.5)*2,Y(Z[a][b]),(b/G-.5)*2)),zz=(Z[i][j]+Z[i+1][j+1])/2;
+  q.push({d:(c[0][2]+c[2][2])/2,c,t:nz(zz)})}
+ q.sort((a,b)=>a.d-b.d);
+ cx.lineWidth=.6;cx.strokeStyle='rgba(255,255,255,.22)';
+ for(const o of q){cx.fillStyle=`hsla(${215-170*o.t},70%,${32+28*o.t}%,.92)`;cx.beginPath();o.c.forEach((p,k)=>k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fill();cx.stroke()}
+ const fx=(vals[m.xk]-grid.x0)/(grid.x1-grid.x0),fy=(vals[m.yk]-grid.y0)/(grid.y1-grid.y0),zv=m.z(vals);
+ const top=P((fx-.5)*2,Y(zv),(fy-.5)*2),base=P((fx-.5)*2,-.65,(fy-.5)*2);
+ cx.strokeStyle='#fff';cx.setLineDash([4,3]);cx.beginPath();cx.moveTo(base[0],base[1]);cx.lineTo(top[0],top[1]);cx.stroke();cx.setLineDash([]);
+ const g=cx.createRadialGradient(top[0]-2,top[1]-2,1,top[0],top[1],9);g.addColorStop(0,'#fff');g.addColorStop(.4,'#ff4a2a');g.addColorStop(1,'#a01');cx.fillStyle=g;cx.beginPath();cx.arc(top[0],top[1],8,0,7);cx.fill();
+ cx.fillStyle='#b7c6d8';cx.font='12px system-ui';cx.textAlign='center';
+ const lb=(t,X,Yy,Zz)=>{const p=P(X,Yy,Zz);cx.fillText(t,p[0],p[1])};
+ lb(m.p.find(a=>a[0]==m.xk)[1]+' →',0,-.75,1.25);lb(m.p.find(a=>a[0]==m.yk)[1]+' →',1.35,-.75,0);lb(m.zl+' ↑',-1.15,.75,-1.15);
+ lb(f2(grid.hi,0),-1.2,.65,1);lb(f2(grid.lo,0),-1.2,-.65,1);
+}
+function loop(){tickPlay();if(!drag)ay+=.004;draw();requestAnimationFrame(loop)}
+cv.onpointerdown=e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(drag!==null){ay+=(e.clientX-drag)*.01;drag=e.clientX}};
+cv.onpointerup=()=>drag=null;
+load(0);loop();
+</script>
+</body>
+</html>

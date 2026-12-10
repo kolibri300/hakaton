@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Моделі адсорбції свинцю</title>
+<meta name="claude:search" content="Інтерактивні моделі формул адсорбції свинцю: ефективність очищення, ізотерма Темкіна, максимальна адсорбційна здатність, кінетика псевдо-першого порядку (Лагергрен) та ізотерма Ленгмюра. Повзунки змінюють параметри, графіки оновлюються. Схоже на онлайн-калькулятор з хімії.">
+<style>
+:root{--bg:#fafaf8;--card:#fff;--tx:#1d1d1b;--mu:#66665f;--ac:#2a6f97;--ln:#e2e1da;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#222426;--tx:#ececea;--mu:#9a9a93;--ac:#6bb6e0;--ln:#37393c}}
+:root[data-theme="dark"]{--bg:#17181a;--card:#222426;--tx:#ececea;--mu:#9a9a93;--ac:#6bb6e0;--ln:#37393c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 4px}
+.sub{color:var(--mu);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 4px}
+.f{font-family:Georgia,serif;font-style:italic;color:var(--ac);margin:0 0 10px;overflow-x:auto;white-space:nowrap}
+.row{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;margin:4px 0}
+.row label{color:var(--mu);font-size:13px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.res{margin:10px 0 6px;padding:8px 10px;border-radius:8px;background:var(--bg);font-weight:600}
+.note{color:var(--mu);font-size:12.5px;margin:4px 0 0}
+svg{width:100%;height:auto;display:block}
+@media(max-width:480px){.row{grid-template-columns:110px 1fr 56px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Моделі адсорбції свинцю</h1>
+<p class="sub">Рухайте повзунки — результати та графіки оновлюються одразу.</p>
+<div id="app"></div>
+</main>
+<script>
+const app=document.getElementById('app');
+function fmt(x){return isFinite(x)?(Math.abs(x)>=100?x.toFixed(1):x.toFixed(3)):'—'}
+function chart(pts,xl,yl,mark){
+  const W=420,H=220,p=40;
+  const xs=pts.map(a=>a[0]),ys=pts.map(a=>a[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(0,...ys),y1=Math.max(...ys)||1;
+  const X=v=>p+(v-x0)/((x1-x0)||1)*(W-p-10),Y=v=>H-p-(v-y0)/((y1-y0)||1)*(H-p-10);
+  let s=`<svg viewBox="0 0 ${W} ${H}"><g stroke="var(--ln)"><line x1="${p}" y1="${H-p}" x2="${W-10}" y2="${H-p}"/><line x1="${p}" y1="10" x2="${p}" y2="${H-p}"/></g>`;
+  s+=`<polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${pts.map(a=>X(a[0])+','+Y(a[1])).join(' ')}"/>`;
+  if(mark)s+=`<circle cx="${X(mark[0])}" cy="${Y(mark[1])}" r="5" fill="var(--ac)"/>`;
+  s+=`<g fill="var(--mu)" font-size="11"><text x="${W/2}" y="${H-8}" text-anchor="middle">${xl}</text><text x="12" y="${H/2}" transform="rotate(-90 12 ${H/2})" text-anchor="middle">${yl}</text><text x="${p}" y="${H-p+14}" text-anchor="middle">${fmt(x0)}</text><text x="${W-10}" y="${H-p+14}" text-anchor="end">${fmt(x1)}</text><text x="${p-4}" y="${H-p}" text-anchor="end">${fmt(y0)}</text><text x="${p-4}" y="18" text-anchor="end">${fmt(y1)}</text></g></svg>`;
+  return s;
+}
+function model(o){
+  const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<h2>${o.title}</h2><div class="f">${o.formula}</div>`;
+  const vals={};
+  o.params.forEach(p=>{
+    vals[p.k]=p.v;
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<label>${p.n}</label><input type="range" min="${p.min}" max="${p.max}" step="${p.s}" value="${p.v}"><output>${p.v}</output>`;
+    const i=r.querySelector('input'),out=r.querySelector('output');
+    i.oninput=()=>{vals[p.k]=+i.value;out.textContent=i.value;upd()};
+    c.appendChild(r);
+  });
+  const res=document.createElement('div');res.className='res';
+  const ch=document.createElement('div');
+  c.append(res,ch);
+  if(o.note){const n=document.createElement('p');n.className='note';n.innerHTML=o.note;c.appendChild(n)}
+  function upd(){const r=o.calc(vals);res.innerHTML=r.text;ch.innerHTML=chart(r.pts,o.xl,o.yl,r.mark)}
+  upd();app.appendChild(c);
+}
+const N=60;
+model({title:'1. Ефективність очищення',formula:'R = (Cᵢ − C_f) / Cᵢ × 100%',
+ params:[{k:'Ci',n:'Cᵢ, мг/л',min:1,max:20,s:0.1,v:10},{k:'Cf',n:'C_f, мг/л',min:0,max:20,s:0.05,v:0.3}],
+ xl:'C_f, мг/л',yl:'R, %',note:'Дані статті: оптимум 60 мг, 5 хв, 10 ppm, pH 6, 60 °C → R = 97 % (C_f ≈ 0,3 мг/л).',
+ calc:v=>{const R=(v.Ci-v.Cf)/v.Ci*100;const pts=[];for(let i=0;i<=N;i++){const f=v.Ci*i/N;pts.push([f,(v.Ci-f)/v.Ci*100])}
+  return{text:'R = '+fmt(R)+' %'+(v.Cf>v.Ci?' (C_f > Cᵢ — очищення немає)':''),pts,mark:[Math.min(v.Cf,v.Ci),R]}}});
+model({title:'2. Ізотерма Темкіна',formula:'q_e = B_T ln K_T + B_T ln C_e',
+ params:[{k:'B',n:'B_T',min:0.1,max:15,s:0.01,v:9.36},{k:'K',n:'K_T, л/мг',min:0.05,max:2,s:0.01,v:0.48},{k:'Ce',n:'C_e, мг/л',min:1,max:15,s:0.5,v:5}],
+ xl:'C_e, мг/л',yl:'q_e, мг/г',
+ note:'Табл. 5 статті: B_T = 9,36; K_T = 0,48 л/мг; R² = 0,85.',
+ calc:v=>{const q=c=>v.B*Math.log(v.K*c);const pts=[];for(let i=0;i<=N;i++){const c=1+14*i/N;pts.push([c,q(c)])}
+  return{text:'q_e = '+fmt(q(v.Ce))+' мг/г',pts,mark:[v.Ce,q(v.Ce)]}}});
+model({title:'3. Максимальна адсорбційна здатність',formula:'q_max = (Cᵢ − C_e) / (C_e · W · V)',
+ params:[{k:'Ci',n:'Cᵢ, мг/л',min:1,max:20,s:0.1,v:10},{k:'Ce',n:'C_e, мг/л',min:0.05,max:20,s:0.05,v:0.3},{k:'W',n:'W, г',min:0.002,max:0.1,s:0.002,v:0.06},{k:'V',n:'V, л',min:0.005,max:0.05,s:0.005,v:0.01}],
+ xl:'C_e, мг/л',yl:'q_max',
+ note:'Умови статті: W = 60 мг, V = 10 мл. Формула — як у статті; за стандартною формулою (Cᵢ − C_e)·V/W значення ≈ 1,6 мг/г, а Q_m = 47,70 мг/г у статті — з ізотерми Ленгмюра.',
+ calc:v=>{const q=c=>(v.Ci-c)/(c*v.W*v.V);const std=(v.Ci-v.Ce)*v.V/v.W;const pts=[];for(let i=0;i<=N;i++){const c=Math.max(0.1,v.Ci*i/N);pts.push([c,q(c)])}
+  return{text:'q_max = '+fmt(q(v.Ce))+' &nbsp;|&nbsp; стандартна форма: '+fmt(std)+' мг/г',pts,mark:[v.Ce,q(v.Ce)]}}});
+model({title:'4. Кінетика псевдо-першого порядку (Лагергрен)',formula:'log(q_e − q_t) = log q_e − K₁t / 2,303',
+ params:[{k:'qe',n:'q_e, мг/г',min:1,max:50,s:0.01,v:8.29},{k:'K1',n:'K₁, 1/хв',min:0.005,max:0.5,s:0.0005,v:0.0705},{k:'t',n:'t, хв',min:0,max:30,s:0.5,v:5}],
+ xl:'t, хв',yl:'q_t, мг/г',
+ note:'Табл. 7 статті: q_e = 8,29 мг/г, K₁ = 0,0705 (у статті в год⁻¹, але час у хвилинах 0–30), R² = 0,97. q_t = q_e·(1 − 10^(−K₁t/2,303)).',
+ calc:v=>{const q=t=>v.qe*(1-Math.pow(10,-v.K1*t/2.303));const pts=[];for(let i=0;i<=N;i++){const t=30*i/N;pts.push([t,q(t)])}
+  return{text:'q_t = '+fmt(q(v.t))+' мг/г; log(q_e − q_t) = '+fmt(Math.log10(v.qe-q(v.t))),pts,mark:[v.t,q(v.t)]}}});
+model({title:'5. Ізотерма Ленгмюра (лінійна форма)',formula:'1/q_e = 1/q_max + 1/(K_L·q_max) · 1/C_e',
+ params:[{k:'qm',n:'q_max, мг/г',min:1,max:100,s:0.1,v:47.7},{k:'KL',n:'K_L, л/мг',min:0.01,max:1,s:0.01,v:0.07},{k:'Ce',n:'C_e, мг/л',min:0.5,max:20,s:0.5,v:5}],
+ xl:'C_e, мг/л',yl:'q_e, мг/г',
+ note:'Табл. 5 статті: Q_m = 47,70 мг/г, K_L = 0,070 л/мг, R² = 0,99, R_L = 0,21.',
+ calc:v=>{const q=c=>1/(1/v.qm+1/(v.KL*v.qm)/c);const pts=[];for(let i=1;i<=N;i++){const c=20*i/N;pts.push([c,q(c)])}
+  return{text:'q_e = '+fmt(q(v.Ce))+' мг/г; 1/q_e = '+fmt(1/q(v.Ce)),pts,mark:[v.Ce,q(v.Ce)]}}});
+</script>
+</body>
+</html>
