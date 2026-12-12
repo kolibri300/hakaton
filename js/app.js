@@ -9,17 +9,39 @@ let playing = false;
 const tabs = document.querySelectorAll('.tabs button');
 function showTab(id) {
   document.body.dataset.f = id;
-  tabs.forEach(b => b.classList.toggle('on', b.dataset.f === id));
+  tabs.forEach(b => { const on = b.dataset.f === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   setPlaying(false);
   try { history.replaceState(null, '', '#' + id); } catch (e) { /* на file:// може бути заборонено */ }
 }
 tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.f)));
+const isTab = id => !!document.querySelector('.tabs button[data-f="' + id + '"]');
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (isTab(id) && id !== document.body.dataset.f) showTab(id); });
+
+// ---- «Докладніше» у вкладці «Усе разом»: відкрити одну формулу ----
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { showTab(b.dataset.go); scrollTo(0, 0); }));
+
+// ---- перемикач вигляду малюнка в кожній формулі: 1 склянка, 2 решітка, 3 3D-поверхня ----
+document.querySelectorAll('.sec .seg button').forEach(b => b.addEventListener('click', () => {
+  b.closest('.sec').dataset.v = b.dataset.k;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
+}));
 
 // ---- повзунки: записуємо значення в P і підпис <output> ----
 document.querySelectorAll('.side input').forEach(inp => {
   inp.addEventListener('input', () => {
     P[inp.name] = +inp.value;
     inp.nextElementSibling.textContent = inp.value;
+  });
+});
+
+// ---- кнопка «Оптимум зі статті»: значення з таблиць 5 і 7 та оптимум 60 мг, 5 хв, 10 ppm (C_e = 0,3 → R ≈ 97 %) ----
+const OPT = { Ci: 10, Ce: 3, W: 60, V: 10, Qm: 47.7, KL: 0.07, BT: 9.36, KT: 0.48, qe: 8.29, K1: 0.0705, t: 5 };
+document.getElementById('opt').addEventListener('click', () => {
+  setPlaying(false);
+  document.querySelectorAll('.side input').forEach(i => {
+    if (!(i.name in OPT)) return;
+    i.value = i.name === 'Ce' && document.body.dataset.f === 'T' ? 3 : OPT[i.name];   // для Темкіна потрібне K_T·C_e > 1
+    P[i.name] = +i.value; i.nextElementSibling.textContent = i.value;
   });
 });
 

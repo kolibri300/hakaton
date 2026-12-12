@@ -6,32 +6,39 @@
 /* ---------- 4. МАЛЮВАННЯ ---------- */
 function prep(c) {                     // підготувати полотно, повернути [контекст, ширина, висота]
   const d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
-  if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
   const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
   return [x, w, h];
 }
 
-// Лінійний графік: значення формули залежно від осі f.x; червона точка — поточні параметри
+// Колір з CSS-змінної сторінки (--muted, --grid, --c1, --mark, --surface): графік слідує світлій/темній темі
+const themeColor = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+
+// Лінійний графік: значення формули залежно від осі f.x; точка — поточні параметри
 function drawLine(c, f, small) {
   const [cx, w, h] = prep(c), pr = info(f.x), x0 = pr[2], x1 = pr[3], pts = [];
+  const mu = themeColor('muted'), gr = themeColor('grid'), c1 = themeColor('c1'), mk = themeColor('mark'), sf = themeColor('surface');
   for (let i = 0; i <= 60; i++) { const x = x0 + (x1 - x0) * i / 60; pts.push([x, plotVal(f, { ...P, [f.x]: x })]); }
   const ys = pts.map(a => a[1]), y0 = Math.min(0, ...ys), y1 = Math.max(...ys) || 1;
-  const L = small ? 8 : 52, T = 10, B = small ? 8 : 40, R = 12;
+  const L = small ? 8 : 52, T = 14, B = small ? 8 : 42, R = 14;
   const X = x => L + (x - x0) / (x1 - x0) * (w - L - R), Y = y => h - B - (y - y0) / ((y1 - y0) || 1) * (h - B - T);
   if (!small) {
-    cx.font = '11px system-ui'; cx.fillStyle = '#9fb0c4'; cx.strokeStyle = 'rgba(255,255,255,.12)';
+    cx.font = '12px Inter, system-ui, sans-serif'; cx.lineWidth = 1;
     for (let k = 0; k <= 4; k++) {
       const yy = y0 + (y1 - y0) * k / 4, xx = x0 + (x1 - x0) * k / 4;
-      cx.beginPath(); cx.moveTo(L, Y(yy)); cx.lineTo(w - R, Y(yy)); cx.stroke();
-      cx.textAlign = 'right'; cx.fillText(fmt(yy, Math.abs(yy) >= 100 ? 0 : 2), L - 6, Y(yy) + 4);
+      cx.strokeStyle = gr; cx.beginPath();
+      cx.moveTo(L, Y(yy)); cx.lineTo(w - R, Y(yy)); cx.moveTo(X(xx), T); cx.lineTo(X(xx), h - B); cx.stroke();
+      cx.fillStyle = mu; cx.textAlign = 'right'; cx.fillText(fmt(yy, Math.abs(yy) >= 100 ? 0 : 2), L - 6, Y(yy) + 4);
       cx.textAlign = 'center'; cx.fillText(fmt(xx, xx >= 100 ? 0 : 1), X(xx), h - B + 16);
     }
-    cx.fillText(pr[1], w / 2, h - 6);
-    cx.save(); cx.translate(12, h / 2); cx.rotate(-Math.PI / 2); cx.fillText(f.plotLabel || f.label, 0, 0); cx.restore();
+    cx.strokeStyle = mu; cx.beginPath(); cx.moveTo(L, T); cx.lineTo(L, h - B); cx.lineTo(w - R, h - B); cx.stroke();
+    cx.fillStyle = mu; cx.textAlign = 'center'; cx.fillText(pr[1], (L + w - R) / 2, h - 6);
+    cx.save(); cx.translate(12, h / 2); cx.rotate(-Math.PI / 2); cx.fillStyle = c1; cx.fillText(f.plotLabel || f.label, 0, 0); cx.restore();
   }
-  cx.strokeStyle = '#6bb6e0'; cx.lineWidth = 2.5; cx.beginPath();
+  cx.strokeStyle = c1; cx.lineWidth = 2.5; cx.beginPath();
   pts.forEach((p, i) => i ? cx.lineTo(X(p[0]), Y(p[1])) : cx.moveTo(X(p[0]), Y(p[1]))); cx.stroke();
-  cx.fillStyle = '#ff6a3d'; cx.beginPath(); cx.arc(X(P[f.x]), Y(plotVal(f, P)), small ? 4 : 7, 0, 7); cx.fill();
+  cx.fillStyle = mk; cx.beginPath(); cx.arc(X(P[f.x]), Y(plotVal(f, P)), small ? 4 : 6, 0, 7); cx.fill();
+  cx.strokeStyle = sf; cx.lineWidth = 2; cx.stroke();
 }
 
 // Склянка: іони (помаранчеві) прилипають до частинок (стають зеленими); частка = theta
@@ -69,7 +76,7 @@ function drawBeaker(c, th) {
   for (const g of grains) { cx.fillStyle = '#6a7f99'; cx.beginPath(); cx.arc(g.x, g.y, g.r, 0, 7); cx.fill(); }
   for (const i of ions) { cx.fillStyle = i.g >= 0 ? '#3dd68c' : '#ff6a3d'; cx.beginPath(); cx.arc(i.x, i.y, 4.2, 0, 7); cx.fill(); }
   cx.fillStyle = 'rgba(255,255,255,.1)'; cx.fillRect(362, 40, 18, 230); cx.fillStyle = '#ff6a3d'; cx.fillRect(362, 270 - 230 * free, 18, 230 * free);
-  cx.fillStyle = '#9fb0c4'; cx.font = '11px system-ui'; cx.textAlign = 'center'; cx.fillText('Pb у розчині', 371, 284); cx.fillText(Math.round(free * 100) + ' %', 371, 34);
+  cx.fillStyle = '#9fb0c4'; cx.font = '11px system-ui'; cx.textAlign = 'center'; cx.textAlign = 'right'; cx.fillText('Pb у розчині', 396, 284); cx.textAlign = 'center'; cx.fillText(Math.round(free * 100) + ' %', 371, 34);
   cx.restore();
 }
 

@@ -1,100 +1,157 @@
 /* =====================================================================
-   style.css — вигляд сторінки.
-   Кольори — у блоці :root. Розкладка керується атрибутом <body data-f="...">:
-   R, T, Q, K, L, D — одна формула; ALL — «Усе разом».
+   style.css — вигляд сторінки (у стилі «Модель адсорбції свинцю»).
+   Кольори й шрифти — у блоці :root. Розкладка керується атрибутом
+   <body data-f="...">: R, T, Q, K, L, D — одна формула; ALL — «Усе разом».
+   Вигляд малюнка в формулі керується атрибутом <section data-v="1|2|3">.
    ===================================================================== */
 
-/* ---------- КОЛЬОРИ (змінюйте тут) ---------- */
+/* ---------- КОЛЬОРИ Й ШРИФТИ (змінюйте тут) ---------- */
 :root {
-  --bg:   #fafaf8;   /* фон сторінки */
-  --card: #ffffff;   /* фон карток */
-  --tx:   #1d1d1b;   /* текст */
-  --mu:   #66665f;   /* приглушений текст */
-  --ac:   #2a6f97;   /* акцент */
-  --ln:   #e2e1da;   /* лінії */
+  --bg: #f1f4f6;          /* фон сторінки */
+  --surface: #ffffff;     /* фон карток */
+  --fg: #13202b;          /* текст */
+  --muted: #566775;       /* приглушений текст */
+  --line: #d8e0e6;        /* лінії */
+  --grid: #e8edf1;        /* сітка графіка */
+  --accent: #1d6c89;      /* акцент */
+  --accent-fg: #ffffff;   /* текст на акценті */
+  --accent-soft: #dcedf3; /* м’який акцент */
+  --c1: #1d6c89;          /* лінія графіка */
+  --mark: #d9631f;        /* маркер «ваші параметри» */
+  --scene-a: #17283a;     /* сцени: центр фону */
+  --scene-b: #0a1219;     /* сцени: край фону */
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  color-scheme: light dark;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #17181a; --card: #222426; --tx: #ececea; --mu: #9a9a93; --ac: #6bb6e0; --ln: #37393c; }
+  :root {
+    --bg: #0e1419; --surface: #161f26; --fg: #e5edf2; --muted: #93a4b2; --line: #283540; --grid: #222d36;
+    --accent: #5bb6d4; --accent-fg: #06222d; --accent-soft: #1a3441;
+    --c1: #5bb6d4; --mark: #ff8a4c; --scene-a: #14222f; --scene-b: #081017;
+  }
 }
 
 /* ---------- Базове ---------- */
-body { margin: 0; background: var(--bg); color: var(--tx); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1500px; margin: 0 auto; padding: 14px; }
-h1 { font-size: 21px; margin: 6px 0 2px; }
-h2 { font-size: 17px; margin: 0 0 2px; }
-p  { margin: 6px 0; }
-.sub   { color: var(--mu); margin: 0 0 10px; font-size: 13px; }
-.small { color: var(--mu); font-size: 12.5px; margin: 6px 0 0; }
-
-/* ---------- Вкладки ---------- */
-.tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
-.tabs button {
-  flex: none; border: 1px solid var(--ln); background: var(--card); color: var(--tx);
-  border-radius: 20px; padding: 6px 13px; font: inherit; font-size: 13px; cursor: pointer;
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font-body);
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
 }
-.tabs button.on { background: var(--ac); color: #fff; border-color: var(--ac); }
+.wrap { max-width: 1180px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-head); margin: 0; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: clamp(1.7rem, 4.5vw, 2.5rem); font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 1.2rem; font-weight: 600; }
+h3 { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
+p { margin: 0; }
+.eyebrow { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+.lead { max-width: 70ch; color: var(--muted); margin-top: 10px; }
+.lead b { color: var(--fg); font-weight: 600; }
+.hint { font-size: .82rem; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
 
-/* ---------- Картки, формули, результат ---------- */
-.card { background: var(--card); border: 1px solid var(--ln); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-.f    { font-family: Georgia, serif; font-style: italic; color: var(--ac); margin: 0 0 8px; overflow-x: auto; white-space: nowrap; }
-.res  { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: var(--bg); }
-.val  { font-size: 20px; }
-
-/* ---------- Повзунки ---------- */
-.row { display: grid; grid-template-columns: minmax(120px, 38%) 1fr 56px; gap: 8px; align-items: center; margin: 2px 0; }
-.row label  { color: var(--mu); font-size: 13px; }
-.row output { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; }
-input[type=range] { width: 100%; accent-color: var(--ac); }
-.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); column-gap: 22px; }  /* угорі в кілька колонок */
-.play {
-  display: none; margin: 6px 0; border: 1px solid var(--ac); background: none; color: var(--ac);
-  border-radius: 8px; padding: 5px 14px; font: inherit; cursor: pointer;
+/* ---------- Кнопки ---------- */
+button {
+  font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface);
+  color: var(--fg); border-radius: 8px; padding: 7px 14px;
 }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+
+/* ---------- Параметри (повзунки) ---------- */
+.controls { margin-top: 18px; display: grid; gap: 14px; }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 22px; }
+.row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "l o" "i i"; column-gap: 8px; align-items: end; min-width: 0; }
+.row label  { grid-area: l; font-size: .82rem; color: var(--muted); }
+.row output { grid-area: o; font-weight: 600; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.row input  { grid-area: i; width: 100%; margin: 4px 0; accent-color: var(--accent); }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.play { display: none; }                       /* «Грати» — лише там, де є час t */
 .only-all { display: none; }
 
-/* ---------- Візуалізації: в один рядок ---------- */
-.vrow { display: flex; gap: 12px; overflow-x: auto; margin: 10px 0; }
-.vrow .card { flex: 1 0 270px; margin: 0; background: var(--bg); }
-.vt { font-size: 14px; font-weight: 600; margin: 0 0 6px; }
-canvas { display: block; width: 100%; aspect-ratio: 4 / 3; background: #0b1626; border-radius: 10px; }
-canvas.grab { cursor: grab; touch-action: pan-y; }
+/* ---------- Вкладки-піли ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 14px; }
+.tabs button { border-radius: 999px; padding: 6px 14px; font-size: .88rem; }
+.tabs button.on { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.tabs button[data-f="ALL"] { border-style: dashed; border-color: var(--accent); }
+.tabs button[data-f="ALL"].on { border-style: solid; }
 
-/* ---------- Опис формули ---------- */
-.sym div { font-size: 13.5px; color: var(--mu); margin: 1px 0; }
-.sym b   { color: var(--ac); font-family: Georgia, serif; font-style: italic; }
-
-/* ---------- Яку формулу показувати ---------- */
+/* ---------- Формула: графік + малюнок поруч ---------- */
 .sec { display: none; }
-body[data-f="R"] #sec-R,
-body[data-f="T"] #sec-T,
-body[data-f="Q"] #sec-Q,
-body[data-f="K"] #sec-K,
-body[data-f="L"] #sec-L,
-body[data-f="D"] #sec-D,
+body[data-f="R"] #sec-R, body[data-f="T"] #sec-T, body[data-f="Q"] #sec-Q,
+body[data-f="K"] #sec-K, body[data-f="L"] #sec-L, body[data-f="D"] #sec-D,
 body[data-f="ALL"] .sec { display: block; }
 
+.stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.stage .head { display: grid; gap: 6px; margin-bottom: 10px; }
+.head-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.formula { font-family: 'Cambria Math', 'STIX Two Math', Cambria, 'Times New Roman', serif; font-size: 1.15rem; overflow-x: auto; }
+.formula i, .tbl i { font-style: italic; }
+
+.res { margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.val { font-family: var(--font-head); font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.res .extra, .res .fill { font-size: .82rem; color: var(--muted); }
+.res .extra:empty { display: none; }
+
+canvas { display: block; width: 100%; }
+canvas.chart { height: 340px; }
+canvas.scene {
+  aspect-ratio: 4 / 3; border-radius: 8px; touch-action: pan-y;
+  background: radial-gradient(circle at 50% 50%, var(--scene-a), var(--scene-b) 80%);
+}
+canvas.grab { cursor: grab; }
+
+/* перемикач вигляду малюнка: 1 склянка, 2 решітка, 3 3D-поверхня */
+.seg { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.seg button { padding: 5px 11px; font-size: .84rem; border-radius: 6px; }
+.seg button[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); font-weight: 600; }
+.sec[data-v="1"] .sv:not([data-k="1"]),
+.sec[data-v="2"] .sv:not([data-k="2"]),
+.sec[data-v="3"] .sv:not([data-k="3"]) { display: none; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: .82rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--dot); }
+.cap { margin-top: 8px; }
+
+/* ---------- Пояснення: текст ліворуч, таблиця символів праворуч ---------- */
+.explain { margin-top: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 20px 28px; }
+.explain section { min-width: 0; }
+.explain h3 + p, .explain h3 + ul { margin-bottom: 16px; }
+.explain ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.tblwrap { overflow-x: auto; }
+table.tbl { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.tbl th, .tbl td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.tbl td:first-child { font-family: 'Cambria Math', 'STIX Two Math', Cambria, serif; font-size: 1.05rem; white-space: nowrap; }
+.note { font-size: .86rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: 12px; margin-top: 14px; }
+.note b { color: var(--fg); }
+
+/* ---------- Значення зі статті ---------- */
+details.consts { margin-top: 22px; }
+details summary { cursor: pointer; font-weight: 600; }
+details .tblwrap { margin-top: 12px; }
+
 /* ---------- Які повзунки показувати (в одній формулі — лише потрібні) ---------- */
-body[data-f="R"] .row:not(.u-R),
-body[data-f="T"] .row:not(.u-T),
-body[data-f="Q"] .row:not(.u-Q),
-body[data-f="K"] .row:not(.u-K),
-body[data-f="L"] .row:not(.u-L),
-body[data-f="D"] .row:not(.u-D) { display: none; }
+body[data-f="R"] .row:not(.u-R), body[data-f="T"] .row:not(.u-T), body[data-f="Q"] .row:not(.u-Q),
+body[data-f="K"] .row:not(.u-K), body[data-f="L"] .row:not(.u-L), body[data-f="D"] .row:not(.u-D) { display: none; }
+body[data-f="K"] .play, body[data-f="ALL"] .play { display: inline-block; }
 
-/* кнопка «Грати» — лише там, де є час t */
-body[data-f="K"] .play,
-body[data-f="ALL"] .play { display: inline-block; }
-
-/* ---------- «Усе разом»: ліворуч повзунки, праворуч усе інше ---------- */
-body[data-f="ALL"] .layout { display: grid; grid-template-columns: 350px 1fr; gap: 14px; align-items: start; }
-body[data-f="ALL"] .side   { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; margin: 0; }
-body[data-f="ALL"] .sliders { display: block; }
+/* ---------- «Усе разом»: усі формули сіткою, без довгих пояснень ---------- */
 body[data-f="ALL"] .only-all { display: block; }
+body[data-f="ALL"] button.only-all { display: inline-block; padding: 3px 10px; font-size: .8rem; }
+body[data-f="ALL"] .content { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+body[data-f="ALL"] .stage { grid-template-columns: minmax(0, 1fr); }
+body[data-f="ALL"] .explain { display: none; }
+body[data-f="ALL"] canvas.chart { height: 230px; }
+body[data-f="ALL"] .formula { font-size: 1rem; }
+body[data-f="ALL"] .head h2 { font-size: 1.05rem; }
 
-@media (max-width: 900px) {        /* на вузькому екрані — все в стовпчик */
-  body[data-f="ALL"] .layout { display: block; }
-  body[data-f="ALL"] .side   { position: static; max-height: none; margin-bottom: 12px; }
+@media (max-width: 860px) {
+  .stage, .explain { grid-template-columns: minmax(0, 1fr); }
+  canvas.chart { height: 280px; }
 }
