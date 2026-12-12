@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Моделі адсорбції свинцю</title>
-  <meta name="description" content="Інтерактивні моделі адсорбції Pb(II) на магнітних нанокристалах целюлози: формули, повзунки, графік, склянка, решітка і 3D-поверхня.">
+  <meta name="description" content="Інтерактивні моделі адсорбції Pb(II) на магнітних нанокристалах целюлози: формули, повзунки, графік, склянка, решітка, сфера і 3D-наночастинка.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -12,8 +12,8 @@
 /* =====================================================================
    style.css — вигляд сторінки (у стилі «Модель адсорбції свинцю»).
    Кольори й шрифти — у блоці :root. Розкладка керується атрибутом
-   <body data-f="...">: R, T, Q, K, L, D — одна формула; ALL — «Усе разом».
-   Вигляд малюнка в формулі керується атрибутом <section data-v="1|2|3">.
+   <body data-f="...">: R, T, Q, K, L, D — одна формула.
+   Вигляд малюнка в формулі керується атрибутом <section data-v="1|2|4|5">.
    ===================================================================== */
 
 /* ---------- КОЛЬОРИ Й ШРИФТИ (змінюйте тут) ---------- */
@@ -83,20 +83,16 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
 .row input  { grid-area: i; width: 100%; margin: 4px 0; accent-color: var(--accent); }
 .btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .play { display: none; }                       /* «Грати» — лише там, де є час t */
-.only-all { display: none; }
 
 /* ---------- Вкладки-піли ---------- */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 14px; }
 .tabs button { border-radius: 999px; padding: 6px 14px; font-size: .88rem; }
 .tabs button.on { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.tabs button[data-f="ALL"] { border-style: dashed; border-color: var(--accent); }
-.tabs button[data-f="ALL"].on { border-style: solid; }
 
 /* ---------- Формула: графік + малюнок поруч ---------- */
 .sec { display: none; }
 body[data-f="R"] #sec-R, body[data-f="T"] #sec-T, body[data-f="Q"] #sec-Q,
-body[data-f="K"] #sec-K, body[data-f="L"] #sec-L, body[data-f="D"] #sec-D,
-body[data-f="ALL"] .sec { display: block; }
+body[data-f="K"] #sec-K, body[data-f="L"] #sec-L, body[data-f="D"] #sec-D { display: block; }
 
 .stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .stage .head { display: grid; gap: 6px; margin-bottom: 10px; }
@@ -117,11 +113,11 @@ canvas.scene {
 }
 canvas.grab { cursor: grab; }
 
-/* перемикач вигляду малюнка: 1 склянка, 2 решітка, 3 3D-поверхня */
+/* перемикач вигляду малюнка: 1 склянка, 2 решітка, 4 сфера, 5 3D-наночастинка */
 .seg { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
 .seg button { padding: 5px 11px; font-size: .84rem; border-radius: 6px; }
 .seg button[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); font-weight: 600; }
-[data-v="1"] .sv:not([data-k="1"]), [data-v="2"] .sv:not([data-k="2"]), [data-v="3"] .sv:not([data-k="3"]),
+[data-v="1"] .sv:not([data-k="1"]), [data-v="2"] .sv:not([data-k="2"]),
 [data-v="4"] .sv:not([data-k="4"]), [data-v="5"] .sv:not([data-k="5"]) { display: none; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: .82rem; color: var(--muted); }
@@ -149,51 +145,25 @@ details .tblwrap { margin-top: 12px; }
 /* ---------- Які повзунки показувати (в одній формулі — лише потрібні) ---------- */
 body[data-f="R"] .row:not(.u-R), body[data-f="T"] .row:not(.u-T), body[data-f="Q"] .row:not(.u-Q),
 body[data-f="K"] .row:not(.u-K), body[data-f="L"] .row:not(.u-L), body[data-f="D"] .row:not(.u-D) { display: none; }
-body[data-f="K"] .play, body[data-f="ALL"] .play { display: inline-block; }
-
-/* ---------- «Усе разом»: усі формули сіткою, без довгих пояснень ---------- */
-body[data-f="ALL"] .only-all { display: block; }
-body[data-f="ALL"] button.only-all { display: inline-block; padding: 3px 10px; font-size: .8rem; }
-body[data-f="ALL"] .content { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
-body[data-f="ALL"] .stage { grid-template-columns: minmax(0, 1fr); }
-body[data-f="ALL"] .explain { display: none; }
-body[data-f="ALL"] canvas.chart { height: 230px; }
-body[data-f="ALL"] .formula { font-size: 1rem; }
-body[data-f="ALL"] .head h2 { font-size: 1.05rem; }
+body[data-f="K"] .play { display: inline-block; }
 
 @media (max-width: 860px) {
   .stage, .explain { grid-template-columns: minmax(0, 1fr); }
   canvas.chart { height: 280px; }
 }
-
-/* ---------- «Усе разом»: велика сцена зверху + плитки, нижче міні-графіки ---------- */
-#allTop { display: none; margin-bottom: 14px; }
-body[data-f="ALL"] #allTop { display: block; }
-.allgrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
-.tile { display: grid; gap: 2px; text-align: left; border-radius: 8px; padding: 8px 10px; }
-.tile small { color: var(--muted); font-size: .76rem; }
-.tile b { font-family: var(--font-head); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
-.tile em { font-style: normal; font-size: .76rem; color: var(--muted); }
-.tile .bar { height: 5px; border-radius: 3px; background: var(--grid); overflow: hidden; margin-top: 4px; }
-.tile .bar i { display: block; height: 100%; width: 0; background: var(--c1); }
-.tile[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
-body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
-@media (max-width: 860px) { .allgrid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
-<!-- data-f — яка вкладка відкрита (R, T, Q, K, L, D або ALL). Змінює скрипт нижче, а CSS показує потрібне. -->
+<!-- data-f — яка вкладка відкрита (R, T, Q, K, L, D). Змінює скрипт нижче, а CSS показує потрібне. -->
 <body data-f="R">
 <main class="wrap">
   <header>
     <p class="eyebrow">Pb(II) · адсорбція на магнітних нанокристалах целюлози</p>
     <h1>Моделі адсорбції свинцю</h1>
-    <p class="lead">У кожній формулі графік і малюнок поруч: рухаєте повзунок, і вони змінюються разом. Вкладка <b>«Усе разом»</b> збирає всі формули на одній сторінці. Параметри зі статті Mahlaule-Glory та ін. (2025). Оптимум із неї: <b>60 мг, 5 хв, 10 ppm, pH 6, 60 °C → R ≈ 97 %</b>.</p>
+    <p class="lead">У кожній формулі графік і малюнок поруч: рухаєте повзунок, і вони змінюються разом. Параметри зі статті Mahlaule-Glory та ін. (2025). Оптимум із неї: <b>60 мг, 5 хв, 10 ppm, pH 6, 60 °C → R ≈ 97 %</b>.</p>
   </header>
 
   <!-- ПАРАМЕТРИ (одні на всю сторінку; для кожної формули CSS показує лише потрібні) -->
   <section class="card controls side" aria-label="Параметри досліду">
-    <p class="hint only-all">Повзунки керують усіма формулами одразу.</p>
     <div class="sliders">
         <div class="row u-R u-Q u-D">
           <label for="p-Ci">Cᵢ — початкова концентрація, мг/л</label>
@@ -266,40 +236,7 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
       <button type="button" data-f="K">Лагергрен</button>
       <button type="button" data-f="L">Ленгмюр</button>
       <button type="button" data-f="D">Доза → R</button>
-      <button type="button" data-f="ALL">Усе разом</button>
   </nav>
-
-
-  <!-- «УСЕ РАЗОМ»: велика сцена + плитки; нижче — міні-графіки всіх формул -->
-  <section id="allTop" data-v="5">
-    <div class="allgrid">
-      <div class="card">
-        <div class="seg" role="tablist" aria-label="Вигляд малюнка">
-          <button type="button" role="tab" data-k="1" aria-selected="false">Склянка</button>
-          <button type="button" role="tab" data-k="2" aria-selected="false">Решітка</button>
-          <button type="button" role="tab" data-k="5" aria-selected="true">3D-наночастинка</button>
-          <button type="button" role="tab" data-k="4" aria-selected="false">Сфера</button>
-          <button type="button" role="tab" data-k="3" aria-selected="false">3D-поверхня</button>
-        </div>
-        <canvas class="scene sv" data-f="R" data-k="1" data-all aria-label="Склянка"></canvas>
-        <canvas class="scene sv" data-f="R" data-k="2" data-all aria-label="Решітка"></canvas>
-        <canvas class="scene sv grab" data-f="R" data-k="3" data-all aria-label="3D-поверхня"></canvas>
-        <canvas class="scene sv grab" data-f="R" data-k="4" data-all aria-label="Сфера"></canvas>
-        <canvas class="scene sv grab" data-f="R" data-k="5" data-all aria-label="3D-наночастинка"></canvas>
-        <div class="legend sv" data-k="1"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
-        <div class="legend sv" data-k="2"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
-        <div class="legend sv" data-k="3"><span style="--dot:#ff4a2a">червона точка — ваші параметри</span></div>
-        <div class="legend sv" data-k="4"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
-        <div class="legend sv" data-k="5"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
-        <p class="hint cap">Малюнок керується формулою: <b id="aName">Ефективність R</b>. Оберіть іншу плиткою праворуч. Обертайте пальцем або мишею.</p>
-      </div>
-      <div class="card">
-        <h2>Заповнення за формулами</h2>
-        <p class="hint" style="margin-top:4px">Усі формули рахуються від тих самих повзунків. Плитка показує результат і заповнення поверхні.</p>
-        <div class="tiles"><button type="button" class="tile" data-ff="R" aria-pressed="true"><small>Ефективність R</small><b></b><em></em><span class="bar"><i></i></span></button><button type="button" class="tile" data-ff="T" aria-pressed="false"><small>Темкін</small><b></b><em></em><span class="bar"><i></i></span></button><button type="button" class="tile" data-ff="Q" aria-pressed="false"><small>q<sub>max</sub></small><b></b><em></em><span class="bar"><i></i></span></button><button type="button" class="tile" data-ff="K" aria-pressed="false"><small>Лагергрен</small><b></b><em></em><span class="bar"><i></i></span></button><button type="button" class="tile" data-ff="L" aria-pressed="false"><small>Ленгмюр</small><b></b><em></em><span class="bar"><i></i></span></button><button type="button" class="tile" data-ff="D" aria-pressed="false"><small>Доза → R</small><b></b><em></em><span class="bar"><i></i></span></button></div>
-      </div>
-    </div>
-  </section>
 
   <!-- ФОРМУЛИ: у кожній графік, малюнок (склянка / решітка / 3D) і пояснення -->
   <div class="content">
@@ -307,7 +244,7 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
         <div class="stage">
           <div class="card">
             <div class="head">
-              <div class="head-row"><h2>Ефективність очищення (% Removal)</h2><button type="button" class="only-all" data-go="R">Докладніше</button></div>
+              <div class="head-row"><h2>Ефективність очищення (% Removal)</h2></div>
               <div class="formula"><i>R</i> = (<i>C</i><sub>i</sub> − <i>C</i><sub>f</sub>) / <i>C</i><sub>i</sub> × 100 %</div>
             </div>
             <div class="res"><b class="val"></b><div class="extra"></div><div class="fill"></div></div>
@@ -320,23 +257,19 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
               <button type="button" role="tab" data-k="2" aria-selected="false">Решітка</button>
               <button type="button" role="tab" data-k="5" aria-selected="false">3D-наночастинка</button>
               <button type="button" role="tab" data-k="4" aria-selected="false">Сфера</button>
-              <button type="button" role="tab" data-k="3" aria-selected="false">3D-поверхня</button>
             </div>
             <canvas class="scene sv" data-f="R" data-k="1" aria-label="Склянка з іонами свинцю"></canvas>
             <canvas class="scene sv" data-f="R" data-k="2" aria-label="Решітка центрів адсорбції"></canvas>
-            <canvas class="scene sv grab" data-f="R" data-k="3" aria-label="3D-поверхня формули"></canvas>
             <canvas class="scene sv grab" data-f="R" data-k="4" aria-label="Сфера з іонами свинцю"></canvas>
             <canvas class="scene sv grab" data-f="R" data-k="5" aria-label="3D-наночастинка"></canvas>
             <div class="legend sv" data-k="1"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">Pb, адсорбований на частинці</span><span style="--dot:#6a7f99">частинки адсорбенту</span></div>
             <div class="legend sv" data-k="2"><span style="--dot:#ff6a3d">іон, що падає</span><span style="--dot:#3dd68c">зайнятий центр</span><span style="--dot:#5f7a9c">вільний центр</span></div>
-            <div class="legend sv" data-k="3"><span style="--dot:#ff4a2a">червона точка — ваші параметри</span></div>
             <div class="legend sv" data-k="4"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <div class="legend sv" data-k="5"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <p class="hint cap sv" data-k="1">Іони стають зеленими, коли прилипають до частинок. Чим більше заповнення, тим світліша вода. У склянці та на решітці заповнення θ = (<i>C</i><sub>i</sub> − <i>C</i><sub>e</sub>) / <i>C</i><sub>i</sub>, тобто це і є частка вилученого свинцю.</p>
             <p class="hint cap sv" data-k="2">60 центрів на поверхні: іони падають на вільні центри. Заповнена частка — та сама, що в склянці. У склянці та на решітці заповнення θ = (<i>C</i><sub>i</sub> − <i>C</i><sub>e</sub>) / <i>C</i><sub>i</sub>, тобто це і є частка вилученого свинцю.</p>
             <p class="hint cap sv" data-k="4">Схема: 60 іонів і 60 центрів на сфері; заповнення береться з формули. Обертайте пальцем або мишею.</p>
             <p class="hint cap sv" data-k="5">Частинка з атомів у розчині: зелені атоми на поверхні — адсорбований Pb. Кількість частинок залежить від дози W. Обертайте пальцем або мишею.</p>
-            <p class="hint cap sv" data-k="3">Висота — значення формули, осі — <i>C</i><sub>e</sub> і <i>C</i><sub>i</sub>. Крутіть пальцем або мишею.</p>
           </div>
         </div>
         <article class="card explain">
@@ -357,7 +290,7 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
         <div class="stage">
           <div class="card">
             <div class="head">
-              <div class="head-row"><h2>Ізотерма Темкіна</h2><button type="button" class="only-all" data-go="T">Докладніше</button></div>
+              <div class="head-row"><h2>Ізотерма Темкіна</h2></div>
               <div class="formula"><i>q</i><sub>e</sub> = <i>B</i><sub>T</sub>·ln <i>K</i><sub>T</sub> + <i>B</i><sub>T</sub>·ln <i>C</i><sub>e</sub></div>
             </div>
             <div class="res"><b class="val"></b><div class="extra"></div><div class="fill"></div></div>
@@ -370,23 +303,19 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
               <button type="button" role="tab" data-k="2" aria-selected="false">Решітка</button>
               <button type="button" role="tab" data-k="5" aria-selected="false">3D-наночастинка</button>
               <button type="button" role="tab" data-k="4" aria-selected="false">Сфера</button>
-              <button type="button" role="tab" data-k="3" aria-selected="false">3D-поверхня</button>
             </div>
             <canvas class="scene sv" data-f="T" data-k="1" aria-label="Склянка з іонами свинцю"></canvas>
             <canvas class="scene sv" data-f="T" data-k="2" aria-label="Решітка центрів адсорбції"></canvas>
-            <canvas class="scene sv grab" data-f="T" data-k="3" aria-label="3D-поверхня формули"></canvas>
             <canvas class="scene sv grab" data-f="T" data-k="4" aria-label="Сфера з іонами свинцю"></canvas>
             <canvas class="scene sv grab" data-f="T" data-k="5" aria-label="3D-наночастинка"></canvas>
             <div class="legend sv" data-k="1"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">Pb, адсорбований на частинці</span><span style="--dot:#6a7f99">частинки адсорбенту</span></div>
             <div class="legend sv" data-k="2"><span style="--dot:#ff6a3d">іон, що падає</span><span style="--dot:#3dd68c">зайнятий центр</span><span style="--dot:#5f7a9c">вільний центр</span></div>
-            <div class="legend sv" data-k="3"><span style="--dot:#ff4a2a">червона точка — ваші параметри</span></div>
             <div class="legend sv" data-k="4"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <div class="legend sv" data-k="5"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <p class="hint cap sv" data-k="1">Іони стають зеленими, коли прилипають до частинок. Чим більше заповнення, тим світліша вода. Заповнення на малюнках — це <i>q</i><sub>e</sub> відносно <i>q</i><sub>e</sub> при C<sub>e</sub> = 15 мг/л (таку межу задано в моделі). Тому це відносна величина, а не абсолютна.</p>
             <p class="hint cap sv" data-k="2">60 центрів на поверхні: іони падають на вільні центри. Заповнена частка — та сама, що в склянці. Заповнення на малюнках — це <i>q</i><sub>e</sub> відносно <i>q</i><sub>e</sub> при C<sub>e</sub> = 15 мг/л (таку межу задано в моделі). Тому це відносна величина, а не абсолютна.</p>
             <p class="hint cap sv" data-k="4">Схема: 60 іонів і 60 центрів на сфері; заповнення береться з формули. Обертайте пальцем або мишею.</p>
             <p class="hint cap sv" data-k="5">Частинка з атомів у розчині: зелені атоми на поверхні — адсорбований Pb. Кількість частинок залежить від дози W. Обертайте пальцем або мишею.</p>
-            <p class="hint cap sv" data-k="3">Висота — значення формули, осі — <i>C</i><sub>e</sub> і <i>K</i><sub>T</sub>. Крутіть пальцем або мишею.</p>
           </div>
         </div>
         <article class="card explain">
@@ -407,12 +336,12 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
         <div class="stage">
           <div class="card">
             <div class="head">
-              <div class="head-row"><h2>Адсорбційна здатність q_max (баланс мас)</h2><button type="button" class="only-all" data-go="Q">Докладніше</button></div>
+              <div class="head-row"><h2>Адсорбційна здатність q_max (баланс мас)</h2></div>
               <div class="formula"><i>q</i><sub>max</sub> = (<i>C</i><sub>i</sub> − <i>C</i><sub>e</sub>) / (<i>C</i><sub>e</sub> · <i>W</i> · <i>V</i>)</div>
             </div>
             <div class="res"><b class="val"></b><div class="extra"></div><div class="fill"></div></div>
             <canvas class="chart" data-f="Q" data-k="0" aria-label="Графік формули"></canvas>
-            <p class="hint cap">На графіку й поверхні відкладено lg q<sub>max</sub> (десятковий логарифм), бо значення за формулою статті дуже розтягнуті.</p>
+            <p class="hint cap">На графіку відкладено lg q<sub>max</sub> (десятковий логарифм), бо значення за формулою статті дуже розтягнуті.</p>
           </div>
           <div class="card">
             <div class="seg" role="tablist" aria-label="Вигляд малюнка">
@@ -420,23 +349,19 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
               <button type="button" role="tab" data-k="2" aria-selected="false">Решітка</button>
               <button type="button" role="tab" data-k="5" aria-selected="false">3D-наночастинка</button>
               <button type="button" role="tab" data-k="4" aria-selected="false">Сфера</button>
-              <button type="button" role="tab" data-k="3" aria-selected="false">3D-поверхня</button>
             </div>
             <canvas class="scene sv" data-f="Q" data-k="1" aria-label="Склянка з іонами свинцю"></canvas>
             <canvas class="scene sv" data-f="Q" data-k="2" aria-label="Решітка центрів адсорбції"></canvas>
-            <canvas class="scene sv grab" data-f="Q" data-k="3" aria-label="3D-поверхня формули"></canvas>
             <canvas class="scene sv grab" data-f="Q" data-k="4" aria-label="Сфера з іонами свинцю"></canvas>
             <canvas class="scene sv grab" data-f="Q" data-k="5" aria-label="3D-наночастинка"></canvas>
             <div class="legend sv" data-k="1"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">Pb, адсорбований на частинці</span><span style="--dot:#6a7f99">частинки адсорбенту</span></div>
             <div class="legend sv" data-k="2"><span style="--dot:#ff6a3d">іон, що падає</span><span style="--dot:#3dd68c">зайнятий центр</span><span style="--dot:#5f7a9c">вільний центр</span></div>
-            <div class="legend sv" data-k="3"><span style="--dot:#ff4a2a">червона точка — ваші параметри</span></div>
             <div class="legend sv" data-k="4"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <div class="legend sv" data-k="5"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <p class="hint cap sv" data-k="1">Іони стають зеленими, коли прилипають до частинок. Чим більше заповнення, тим світліша вода. Заповнення на малюнках: θ = 1 − <i>C</i><sub>e</sub>/<i>C</i><sub>i</sub>.</p>
             <p class="hint cap sv" data-k="2">60 центрів на поверхні: іони падають на вільні центри. Заповнена частка — та сама, що в склянці. Заповнення на малюнках: θ = 1 − <i>C</i><sub>e</sub>/<i>C</i><sub>i</sub>.</p>
             <p class="hint cap sv" data-k="4">Схема: 60 іонів і 60 центрів на сфері; заповнення береться з формули. Обертайте пальцем або мишею.</p>
             <p class="hint cap sv" data-k="5">Частинка з атомів у розчині: зелені атоми на поверхні — адсорбований Pb. Кількість частинок залежить від дози W. Обертайте пальцем або мишею.</p>
-            <p class="hint cap sv" data-k="3">Висота — значення формули, осі — <i>C</i><sub>e</sub> і <i>C</i><sub>i</sub>. Крутіть пальцем або мишею.</p>
           </div>
         </div>
         <article class="card explain">
@@ -457,7 +382,7 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
         <div class="stage">
           <div class="card">
             <div class="head">
-              <div class="head-row"><h2>Кінетика псевдопершого порядку (Лагергрена)</h2><button type="button" class="only-all" data-go="K">Докладніше</button></div>
+              <div class="head-row"><h2>Кінетика псевдопершого порядку (Лагергрена)</h2></div>
               <div class="formula">log(<i>q</i><sub>e</sub> − <i>q</i><sub>t</sub>) = log <i>q</i><sub>e</sub> − <i>K</i><sub>1</sub>·<i>t</i> / 2,303</div>
             </div>
             <div class="res"><b class="val"></b><div class="extra"></div><div class="fill"></div></div>
@@ -470,23 +395,19 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
               <button type="button" role="tab" data-k="2" aria-selected="false">Решітка</button>
               <button type="button" role="tab" data-k="5" aria-selected="false">3D-наночастинка</button>
               <button type="button" role="tab" data-k="4" aria-selected="false">Сфера</button>
-              <button type="button" role="tab" data-k="3" aria-selected="false">3D-поверхня</button>
             </div>
             <canvas class="scene sv" data-f="K" data-k="1" aria-label="Склянка з іонами свинцю"></canvas>
             <canvas class="scene sv" data-f="K" data-k="2" aria-label="Решітка центрів адсорбції"></canvas>
-            <canvas class="scene sv grab" data-f="K" data-k="3" aria-label="3D-поверхня формули"></canvas>
             <canvas class="scene sv grab" data-f="K" data-k="4" aria-label="Сфера з іонами свинцю"></canvas>
             <canvas class="scene sv grab" data-f="K" data-k="5" aria-label="3D-наночастинка"></canvas>
             <div class="legend sv" data-k="1"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">Pb, адсорбований на частинці</span><span style="--dot:#6a7f99">частинки адсорбенту</span></div>
             <div class="legend sv" data-k="2"><span style="--dot:#ff6a3d">іон, що падає</span><span style="--dot:#3dd68c">зайнятий центр</span><span style="--dot:#5f7a9c">вільний центр</span></div>
-            <div class="legend sv" data-k="3"><span style="--dot:#ff4a2a">червона точка — ваші параметри</span></div>
             <div class="legend sv" data-k="4"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <div class="legend sv" data-k="5"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <p class="hint cap sv" data-k="1">Іони стають зеленими, коли прилипають до частинок. Чим більше заповнення, тим світліша вода. Заповнення на малюнках: θ = <i>q</i><sub>t</sub> / <i>q</i><sub>e</sub>.</p>
             <p class="hint cap sv" data-k="2">60 центрів на поверхні: іони падають на вільні центри. Заповнена частка — та сама, що в склянці. Заповнення на малюнках: θ = <i>q</i><sub>t</sub> / <i>q</i><sub>e</sub>.</p>
             <p class="hint cap sv" data-k="4">Схема: 60 іонів і 60 центрів на сфері; заповнення береться з формули. Обертайте пальцем або мишею.</p>
             <p class="hint cap sv" data-k="5">Частинка з атомів у розчині: зелені атоми на поверхні — адсорбований Pb. Кількість частинок залежить від дози W. Обертайте пальцем або мишею.</p>
-            <p class="hint cap sv" data-k="3">Висота — значення формули, осі — <i>t</i> і <i>K</i><sub>1</sub>. Крутіть пальцем або мишею.</p>
           </div>
         </div>
         <article class="card explain">
@@ -507,7 +428,7 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
         <div class="stage">
           <div class="card">
             <div class="head">
-              <div class="head-row"><h2>Ізотерма Ленгмюра</h2><button type="button" class="only-all" data-go="L">Докладніше</button></div>
+              <div class="head-row"><h2>Ізотерма Ленгмюра</h2></div>
               <div class="formula">1/<i>q</i><sub>e</sub> = 1/<i>q</i><sub>max</sub> + 1/(<i>K</i><sub>L</sub>·<i>q</i><sub>max</sub>) · 1/<i>C</i><sub>e</sub></div>
             </div>
             <div class="res"><b class="val"></b><div class="extra"></div><div class="fill"></div></div>
@@ -520,23 +441,19 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
               <button type="button" role="tab" data-k="2" aria-selected="false">Решітка</button>
               <button type="button" role="tab" data-k="5" aria-selected="false">3D-наночастинка</button>
               <button type="button" role="tab" data-k="4" aria-selected="false">Сфера</button>
-              <button type="button" role="tab" data-k="3" aria-selected="false">3D-поверхня</button>
             </div>
             <canvas class="scene sv" data-f="L" data-k="1" aria-label="Склянка з іонами свинцю"></canvas>
             <canvas class="scene sv" data-f="L" data-k="2" aria-label="Решітка центрів адсорбції"></canvas>
-            <canvas class="scene sv grab" data-f="L" data-k="3" aria-label="3D-поверхня формули"></canvas>
             <canvas class="scene sv grab" data-f="L" data-k="4" aria-label="Сфера з іонами свинцю"></canvas>
             <canvas class="scene sv grab" data-f="L" data-k="5" aria-label="3D-наночастинка"></canvas>
             <div class="legend sv" data-k="1"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">Pb, адсорбований на частинці</span><span style="--dot:#6a7f99">частинки адсорбенту</span></div>
             <div class="legend sv" data-k="2"><span style="--dot:#ff6a3d">іон, що падає</span><span style="--dot:#3dd68c">зайнятий центр</span><span style="--dot:#5f7a9c">вільний центр</span></div>
-            <div class="legend sv" data-k="3"><span style="--dot:#ff4a2a">червона точка — ваші параметри</span></div>
             <div class="legend sv" data-k="4"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <div class="legend sv" data-k="5"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <p class="hint cap sv" data-k="1">Іони стають зеленими, коли прилипають до частинок. Чим більше заповнення, тим світліша вода. На решітці кожна клітинка — центр адсорбції: зелена кулька означає зайнятий, плитка без кульки — вільний.</p>
             <p class="hint cap sv" data-k="2">60 центрів на поверхні: іони падають на вільні центри. Заповнена частка — та сама, що в склянці. На решітці кожна клітинка — центр адсорбції: зелена кулька означає зайнятий, плитка без кульки — вільний.</p>
             <p class="hint cap sv" data-k="4">Схема: 60 іонів і 60 центрів на сфері; заповнення береться з формули. Обертайте пальцем або мишею.</p>
             <p class="hint cap sv" data-k="5">Частинка з атомів у розчині: зелені атоми на поверхні — адсорбований Pb. Кількість частинок залежить від дози W. Обертайте пальцем або мишею.</p>
-            <p class="hint cap sv" data-k="3">Висота — значення формули, осі — <i>C</i><sub>e</sub> і <i>K</i><sub>L</sub>. Крутіть пальцем або мишею.</p>
           </div>
         </div>
         <article class="card explain">
@@ -557,7 +474,7 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
         <div class="stage">
           <div class="card">
             <div class="head">
-              <div class="head-row"><h2>Вплив дози адсорбенту (баланс мас + Ленгмюр)</h2><button type="button" class="only-all" data-go="D">Докладніше</button></div>
+              <div class="head-row"><h2>Вплив дози адсорбенту (баланс мас + Ленгмюр)</h2></div>
               <div class="formula">(<i>C</i><sub>i</sub> − <i>C</i><sub>e</sub>)·<i>V</i>/<i>W</i> = <i>q</i><sub>max</sub>·<i>K</i><sub>L</sub>·<i>C</i><sub>e</sub> / (1 + <i>K</i><sub>L</sub>·<i>C</i><sub>e</sub>)</div>
             </div>
             <div class="res"><b class="val"></b><div class="extra"></div><div class="fill"></div></div>
@@ -570,23 +487,19 @@ body[data-f="ALL"] .stage > .card:nth-child(2) { display: none; }
               <button type="button" role="tab" data-k="2" aria-selected="false">Решітка</button>
               <button type="button" role="tab" data-k="5" aria-selected="false">3D-наночастинка</button>
               <button type="button" role="tab" data-k="4" aria-selected="false">Сфера</button>
-              <button type="button" role="tab" data-k="3" aria-selected="false">3D-поверхня</button>
             </div>
             <canvas class="scene sv" data-f="D" data-k="1" aria-label="Склянка з іонами свинцю"></canvas>
             <canvas class="scene sv" data-f="D" data-k="2" aria-label="Решітка центрів адсорбції"></canvas>
-            <canvas class="scene sv grab" data-f="D" data-k="3" aria-label="3D-поверхня формули"></canvas>
             <canvas class="scene sv grab" data-f="D" data-k="4" aria-label="Сфера з іонами свинцю"></canvas>
             <canvas class="scene sv grab" data-f="D" data-k="5" aria-label="3D-наночастинка"></canvas>
             <div class="legend sv" data-k="1"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">Pb, адсорбований на частинці</span><span style="--dot:#6a7f99">частинки адсорбенту</span></div>
             <div class="legend sv" data-k="2"><span style="--dot:#ff6a3d">іон, що падає</span><span style="--dot:#3dd68c">зайнятий центр</span><span style="--dot:#5f7a9c">вільний центр</span></div>
-            <div class="legend sv" data-k="3"><span style="--dot:#ff4a2a">червона точка — ваші параметри</span></div>
             <div class="legend sv" data-k="4"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <div class="legend sv" data-k="5"><span style="--dot:#ff6a3d">Pb²⁺ у розчині</span><span style="--dot:#3dd68c">адсорбований Pb</span><span style="--dot:#7e93ad">адсорбент</span></div>
             <p class="hint cap sv" data-k="1">Іони стають зеленими, коли прилипають до частинок. Чим більше заповнення, тим світліша вода. C<sub>e</sub> тут не повзунок, а розв’язок рівняння балансу з Ленгмюром; його видно в рядку під результатом.</p>
             <p class="hint cap sv" data-k="2">60 центрів на поверхні: іони падають на вільні центри. Заповнена частка — та сама, що в склянці. C<sub>e</sub> тут не повзунок, а розв’язок рівняння балансу з Ленгмюром; його видно в рядку під результатом.</p>
             <p class="hint cap sv" data-k="4">Схема: 60 іонів і 60 центрів на сфері; заповнення береться з формули. Обертайте пальцем або мишею.</p>
             <p class="hint cap sv" data-k="5">Частинка з атомів у розчині: зелені атоми на поверхні — адсорбований Pb. Кількість частинок залежить від дози W. Обертайте пальцем або мишею.</p>
-            <p class="hint cap sv" data-k="3">Висота — значення формули, осі — <i>W</i> і <i>C</i><sub>i</sub>. Крутіть пальцем або мишею.</p>
           </div>
         </div>
         <article class="card explain">
@@ -679,7 +592,7 @@ const val = (f, p = P) => f.calc(p);
 const plotVal = (f, p) => (f.plot || f.calc)(p);
 
 /* =====================================================================
-   draw.js — МАЛЮВАННЯ на <canvas>: графік, склянка, решітка, 3D-поверхня.
+   draw.js — МАЛЮВАННЯ на <canvas>: графік, склянка, решітка, сфера, 3D-наночастинка.
    Зазвичай не змінюється. Кожне полотно має власний стан (S / WeakMap).
    ===================================================================== */
 
@@ -788,34 +701,8 @@ function drawLattice(c, th) {
   cx.restore();
 }
 
-// 3D-поверхня: значення формули залежно від двох змінних f.x і f.y; крутиться, можна тягнути
+// Спільний кут обертання 3D-сцен (сфера, наночастинка); drag — поки користувач тягне
 let ay = .7, drag = null;
-function drawSurface(c, f) {
-  const gs = S(c, () => ({ grid: null, key: '' }));
-  const [cx, w, h] = prep(c), G = 24, px = info(f.x), py = info(f.y);
-  const key = f.id + JSON.stringify({ ...P, [f.x]: 0, [f.y]: 0 });
-  if (key !== gs.key) {                                  // перераховуємо сітку лише коли змінились параметри
-    gs.key = key; const Z = []; let lo = 1e18, hi = -1e18;
-    for (let i = 0; i <= G; i++) { Z[i] = []; for (let j = 0; j <= G; j++) {
-      const z = plotVal(f, { ...P, [f.x]: px[2] + (px[3] - px[2]) * i / G, [f.y]: py[2] + (py[3] - py[2]) * j / G });
-      Z[i][j] = z; lo = Math.min(lo, z); hi = Math.max(hi, z); } }
-    gs.grid = { Z, lo, hi: hi === lo ? lo + 1 : hi };
-  }
-  const R = Math.min(w, h) * .33, ca = Math.cos(ay), sa = Math.sin(ay), ct = Math.cos(.5), st = Math.sin(.5);
-  const proj = (X, Y, Z) => { const x = X * ca + Z * sa, z = -X * sa + Z * ca, y = Y * ct - z * st, z2 = Y * st + z * ct, k = 3.4 / (3.4 - z2); return [w / 2 + x * k * R, h / 2 - y * k * R + R * .1, z2]; };
-  const grid = gs.grid, nz = z => (z - grid.lo) / (grid.hi - grid.lo), Yw = z => (nz(z) - .5) * 1.3, Z = grid.Z, quads = [];
-  for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
-    const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => proj((a / G - .5) * 2, Yw(Z[a][b]), (b / G - .5) * 2));
-    quads.push({ d: (q[0][2] + q[2][2]) / 2, q, t: nz((Z[i][j] + Z[i + 1][j + 1]) / 2) });
-  }
-  quads.sort((a, b) => a.d - b.d); cx.lineWidth = .6; cx.strokeStyle = 'rgba(255,255,255,.22)';
-  for (const o of quads) { cx.fillStyle = `hsla(${215 - 170 * o.t},70%,${32 + 28 * o.t}%,.92)`; cx.beginPath(); o.q.forEach((p, k) => k ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.closePath(); cx.fill(); cx.stroke(); }
-  const fx = (P[f.x] - px[2]) / (px[3] - px[2]), fy = (P[f.y] - py[2]) / (py[3] - py[2]), top = proj((fx - .5) * 2, Yw(plotVal(f, P)), (fy - .5) * 2);
-  cx.fillStyle = '#ff4a2a'; cx.beginPath(); cx.arc(top[0], top[1], 8, 0, 7); cx.fill();
-  cx.fillStyle = '#b7c6d8'; cx.font = '12px system-ui'; cx.textAlign = 'center';
-  const lb = (t, X, Y, Zz) => { const p = proj(X, Y, Zz); cx.fillText(t, p[0], p[1]); };
-  lb(px[1].split(' — ')[0] + ' →', 0, -.75, 1.25); lb(py[1].split(' — ')[0] + ' →', 1.4, -.75, 0); lb((f.plotLabel || f.label) + ' ↑', -1.15, .75, -1.15);
-}
 
 /* ---------- Сфера: частинка-сфера, іони прилипають до 60 центрів (з lead_adsorption_3d.html) ---------- */
 const NSPH = 60;
@@ -957,10 +844,7 @@ tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.f)));
 const isTab = id => !!document.querySelector('.tabs button[data-f="' + id + '"]');
 addEventListener('hashchange', () => { const id = location.hash.slice(1); if (isTab(id) && id !== document.body.dataset.f) showTab(id); });
 
-// ---- «Докладніше» у вкладці «Усе разом»: відкрити одну формулу ----
-document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { showTab(b.dataset.go); scrollTo(0, 0); }));
-
-// ---- перемикач вигляду малюнка: 1 склянка, 2 решітка, 3 3D-поверхня, 4 сфера, 5 3D-наночастинка ----
+// ---- перемикач вигляду малюнка: 1 склянка, 2 решітка, 4 сфера, 5 3D-наночастинка ----
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
   b.closest('[data-v]').dataset.v = b.dataset.k;
   b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
@@ -999,19 +883,10 @@ playBtn.addEventListener('click', () => {
 
 // ---- полотна: збираємо всі <canvas data-f data-k> ----
 const canvases = [...document.querySelectorAll('canvas[data-f]')].map(c => ({
-  c, f: FORMULAS.find(f => f.id === c.dataset.f), k: +c.dataset.k, all: c.hasAttribute('data-all')
+  c, f: FORMULAS.find(f => f.id === c.dataset.f), k: +c.dataset.k
 }));
 
-// ---- «Усе разом»: плитки вибирають, яка формула керує великою сценою ----
-const tiles = [...document.querySelectorAll('.tile')];
-tiles.forEach(t => t.addEventListener('click', () => {
-  const f = FORMULAS.find(x => x.id === t.dataset.ff);
-  canvases.filter(o => o.all).forEach(o => o.f = f);
-  tiles.forEach(x => x.setAttribute('aria-pressed', x === t));
-  document.getElementById('aName').textContent = t.querySelector('small').textContent;
-}));
-
-canvases.filter(o => [3, 4, 5].includes(o.k)).forEach(({ c }) => {          // обертання 3D-поверхні мишею/пальцем
+canvases.filter(o => [4, 5].includes(o.k)).forEach(({ c }) => {          // обертання 3D-поверхні мишею/пальцем
   c.addEventListener('pointerdown', e => { drag = e.clientX; c.setPointerCapture(e.pointerId); });
   c.addEventListener('pointermove', e => { if (drag !== null) { ay += (e.clientX - drag) * .01; drag = e.clientX; } });
   c.addEventListener('pointerup', () => drag = null);
@@ -1032,16 +907,8 @@ function frame() {
     if (k === 0) drawLine(c, f, false);
     if (k === 1) drawBeaker(c, f.theta(P));
     if (k === 2) drawLattice(c, f.theta(P));
-    if (k === 3) drawSurface(c, f);
     if (k === 4) drawSphere(c, f.theta(P));
     if (k === 5) drawParticle(c, f.theta(P));
-  }
-
-  if (document.body.dataset.f === 'ALL') for (const t of tiles) {   // плитки «Усе разом»
-    const f = FORMULAS.find(x => x.id === t.dataset.ff), th = f.theta(P);
-    t.querySelector('b').textContent = f.label.split(',')[0] + ' = ' + fmt(val(f)) + ' ' + (f.label.split(', ')[1] || '');
-    t.querySelector('em').textContent = 'заповнення ' + Math.round(th * 100) + ' %';
-    t.querySelector('.bar i').style.width = Math.round(clamp(th) * 100) + '%';
   }
 
   for (const f of FORMULAS) {                                 // результат у кожній формулі
