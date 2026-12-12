@@ -1,0 +1,100 @@
+/* =====================================================================
+   style.css — вигляд сторінки.
+   Кольори — у блоці :root. Розкладка керується атрибутом <body data-f="...">:
+   R, T, Q, K, L, D — одна формула; ALL — «Усе разом».
+   ===================================================================== */
+
+/* ---------- КОЛЬОРИ (змінюйте тут) ---------- */
+:root {
+  --bg:   #fafaf8;   /* фон сторінки */
+  --card: #ffffff;   /* фон карток */
+  --tx:   #1d1d1b;   /* текст */
+  --mu:   #66665f;   /* приглушений текст */
+  --ac:   #2a6f97;   /* акцент */
+  --ln:   #e2e1da;   /* лінії */
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17181a; --card: #222426; --tx: #ececea; --mu: #9a9a93; --ac: #6bb6e0; --ln: #37393c; }
+}
+
+/* ---------- Базове ---------- */
+body { margin: 0; background: var(--bg); color: var(--tx); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1500px; margin: 0 auto; padding: 14px; }
+h1 { font-size: 21px; margin: 6px 0 2px; }
+h2 { font-size: 17px; margin: 0 0 2px; }
+p  { margin: 6px 0; }
+.sub   { color: var(--mu); margin: 0 0 10px; font-size: 13px; }
+.small { color: var(--mu); font-size: 12.5px; margin: 6px 0 0; }
+
+/* ---------- Вкладки ---------- */
+.tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+.tabs button {
+  flex: none; border: 1px solid var(--ln); background: var(--card); color: var(--tx);
+  border-radius: 20px; padding: 6px 13px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.tabs button.on { background: var(--ac); color: #fff; border-color: var(--ac); }
+
+/* ---------- Картки, формули, результат ---------- */
+.card { background: var(--card); border: 1px solid var(--ln); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+.f    { font-family: Georgia, serif; font-style: italic; color: var(--ac); margin: 0 0 8px; overflow-x: auto; white-space: nowrap; }
+.res  { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: var(--bg); }
+.val  { font-size: 20px; }
+
+/* ---------- Повзунки ---------- */
+.row { display: grid; grid-template-columns: minmax(120px, 38%) 1fr 56px; gap: 8px; align-items: center; margin: 2px 0; }
+.row label  { color: var(--mu); font-size: 13px; }
+.row output { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--ac); }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); column-gap: 22px; }  /* угорі в кілька колонок */
+.play {
+  display: none; margin: 6px 0; border: 1px solid var(--ac); background: none; color: var(--ac);
+  border-radius: 8px; padding: 5px 14px; font: inherit; cursor: pointer;
+}
+.only-all { display: none; }
+
+/* ---------- Візуалізації: в один рядок ---------- */
+.vrow { display: flex; gap: 12px; overflow-x: auto; margin: 10px 0; }
+.vrow .card { flex: 1 0 270px; margin: 0; background: var(--bg); }
+.vt { font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+canvas { display: block; width: 100%; aspect-ratio: 4 / 3; background: #0b1626; border-radius: 10px; }
+canvas.grab { cursor: grab; touch-action: pan-y; }
+
+/* ---------- Опис формули ---------- */
+.sym div { font-size: 13.5px; color: var(--mu); margin: 1px 0; }
+.sym b   { color: var(--ac); font-family: Georgia, serif; font-style: italic; }
+
+/* ---------- Яку формулу показувати ---------- */
+.sec { display: none; }
+body[data-f="R"] #sec-R,
+body[data-f="T"] #sec-T,
+body[data-f="Q"] #sec-Q,
+body[data-f="K"] #sec-K,
+body[data-f="L"] #sec-L,
+body[data-f="D"] #sec-D,
+body[data-f="ALL"] .sec { display: block; }
+
+/* ---------- Які повзунки показувати (в одній формулі — лише потрібні) ---------- */
+body[data-f="R"] .row:not(.u-R),
+body[data-f="T"] .row:not(.u-T),
+body[data-f="Q"] .row:not(.u-Q),
+body[data-f="K"] .row:not(.u-K),
+body[data-f="L"] .row:not(.u-L),
+body[data-f="D"] .row:not(.u-D) { display: none; }
+
+/* кнопка «Грати» — лише там, де є час t */
+body[data-f="K"] .play,
+body[data-f="ALL"] .play { display: inline-block; }
+
+/* ---------- «Усе разом»: ліворуч повзунки, праворуч усе інше ---------- */
+body[data-f="ALL"] .layout { display: grid; grid-template-columns: 350px 1fr; gap: 14px; align-items: start; }
+body[data-f="ALL"] .side   { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; margin: 0; }
+body[data-f="ALL"] .sliders { display: block; }
+body[data-f="ALL"] .only-all { display: block; }
+
+@media (max-width: 900px) {        /* на вузькому екрані — все в стовпчик */
+  body[data-f="ALL"] .layout { display: block; }
+  body[data-f="ALL"] .side   { position: static; max-height: none; margin-bottom: 12px; }
+}
